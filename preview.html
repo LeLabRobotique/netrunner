@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1024">
+<title>NETRUNNER // MISSION CTRL — Preview</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #05050c;
+    font-family: 'Rajdhani', sans-serif;
+    color: #dce1eb;
+    overflow: hidden;
+  }
+
+  .screen {
+    width: 1024px;
+    height: 600px;
+    margin: 20px auto;
+    position: relative;
+    background: #0a0a16;
+    border: 1px solid #1e2341;
+    overflow: hidden;
+  }
+
+  /* Scanlines */
+  .screen::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      transparent 0px, transparent 2px,
+      rgba(0,0,0,0.08) 2px, rgba(0,0,0,0.08) 3px
+    );
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  /* Top Bar */
+  .top-bar {
+    height: 55px;
+    background: #0f1223;
+    border-bottom: 1px solid rgba(0,255,244,0.3);
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    gap: 30px;
+    position: relative;
+  }
+
+  .time-block {
+    font-family: 'Share Tech Mono', monospace;
+  }
+  .time-block .time {
+    color: #00fff4;
+    font-size: 22px;
+    font-weight: 700;
+    text-shadow: 0 0 10px rgba(0,255,244,0.4);
+  }
+  .time-block .date {
+    color: #646978;
+    font-size: 11px;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  .rank-block .rank {
+    color: #ff006e;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: 'Share Tech Mono', monospace;
+    text-shadow: 0 0 8px rgba(255,0,110,0.4);
+  }
+  .rank-block .handle {
+    color: #646978;
+    font-size: 12px;
+  }
+
+  .xp-block {
+    flex: 1;
+  }
+  .xp-block .xp-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: rgba(0,255,244,0.4);
+    display: inline;
+  }
+  .xp-block .xp-value {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: #00fff4;
+    margin-left: 4px;
+  }
+  .xp-block .xp-next {
+    color: #646978;
+    font-size: 13px;
+  }
+  .xp-bar {
+    height: 12px;
+    background: #323541;
+    border: 1px solid #00fff4;
+    margin-top: 3px;
+    position: relative;
+    overflow: hidden;
+  }
+  .xp-bar .fill {
+    height: 100%;
+    background: linear-gradient(90deg, #00fff4, #00c8be);
+    width: 35%;
+    box-shadow: 0 0 10px rgba(0,255,244,0.5);
+  }
+  .xp-bar .segments {
+    position: absolute;
+    inset: 0;
+    display: flex;
+  }
+  .xp-bar .seg {
+    flex: 1;
+    border-right: 1px solid #0a0a16;
+  }
+
+  .streak-block {
+    text-align: center;
+  }
+  .streak-block .flame {
+    color: #ffe600;
+    font-size: 14px;
+    text-shadow: 0 0 8px rgba(255,230,0,0.5);
+  }
+  .streak-block .mult {
+    color: #ffe600;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  .today-block {
+    text-align: right;
+    font-family: 'Share Tech Mono', monospace;
+  }
+  .today-block .today-val {
+    color: #00ff64;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .today-block .total-val {
+    color: #646978;
+    font-size: 12px;
+  }
+
+  /* Content Area */
+  .content {
+    padding: 8px 15px;
+    height: calc(600px - 55px - 60px);
+    overflow-y: auto;
+  }
+
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .section-title {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 22px;
+    font-weight: 700;
+    color: #00fff4;
+    text-shadow: 0 0 15px rgba(0,255,244,0.3);
+    position: relative;
+  }
+  /* Glitch effect */
+  .section-title::before {
+    content: attr(data-text);
+    position: absolute;
+    left: -2px;
+    color: #ff0000;
+    opacity: 0.3;
+    clip-path: inset(0 0 0 0);
+    animation: glitch1 3s infinite;
+  }
+  .section-title::after {
+    content: attr(data-text);
+    position: absolute;
+    left: 2px;
+    top: 1px;
+    color: #0032ff;
+    opacity: 0.3;
+    animation: glitch2 3s infinite;
+  }
+  @keyframes glitch1 {
+    0%, 95%, 100% { clip-path: inset(0 100% 0 0); }
+    96% { clip-path: inset(0 0 0 0); }
+  }
+  @keyframes glitch2 {
+    0%, 93%, 100% { clip-path: inset(0 100% 0 0); }
+    94% { clip-path: inset(0 0 0 0); }
+  }
+
+  .section-status {
+    font-size: 13px;
+    font-weight: 700;
+    color: #ffe600;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  .progress-bar {
+    height: 10px;
+    background: #323541;
+    border: 1px solid #00fff4;
+    margin-bottom: 14px;
+    overflow: hidden;
+    position: relative;
+  }
+  .progress-bar .fill {
+    height: 100%;
+    background: #00fff4;
+    width: 60%;
+    transition: width 0.5s;
+  }
+
+  /* Mission Item */
+  .mission {
+    display: flex;
+    align-items: center;
+    padding: 10px 12px;
+    margin-bottom: 4px;
+    border: 1px solid rgba(0,255,244,0.25);
+    background: #0f1223;
+    position: relative;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .mission:hover {
+    border-color: rgba(0,255,244,0.6);
+    box-shadow: 0 0 15px rgba(0,255,244,0.1), inset 0 0 20px rgba(0,255,244,0.03);
+  }
+  .mission.completed {
+    border-color: rgba(0,255,100,0.25);
+    background: #0f1914;
+  }
+  .mission.completed:hover {
+    border-color: rgba(0,255,100,0.4);
+  }
+
+  /* Corner accents */
+  .mission::before, .mission::after {
+    content: '';
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-color: rgba(0,255,244,0.4);
+    border-style: solid;
+  }
+  .mission::before {
+    top: -1px; left: -1px;
+    border-width: 2px 0 0 2px;
+  }
+  .mission::after {
+    bottom: -1px; right: -1px;
+    border-width: 0 2px 2px 0;
+  }
+  .mission.completed::before, .mission.completed::after {
+    border-color: rgba(0,255,100,0.4);
+  }
+
+  .checkbox {
+    width: 28px;
+    height: 28px;
+    border: 2px solid #00fff4;
+    background: #141628;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 12px;
+    flex-shrink: 0;
+    transition: all 0.3s;
+  }
+  .checkbox.checked {
+    background: #00ff64;
+    border-color: #00ff64;
+  }
+  .checkbox.checked::after {
+    content: '✓';
+    color: #0a0a16;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .mission-info {
+    flex: 1;
+  }
+  .mission-name {
+    font-size: 17px;
+    font-weight: 600;
+    color: #dce1eb;
+  }
+  .mission.completed .mission-name {
+    color: #00ff64;
+  }
+  .mission-badge {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+  .badge-daily { color: #00fff4; }
+  .badge-weekly { color: #ff006e; }
+  .badge-monthly { color: #ffe600; }
+  .badge-onetime { color: #00ff64; }
+  .badge-longterm { color: #ff2828; }
+
+  .mission-xp {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: #ffe600;
+    text-shadow: 0 0 6px rgba(255,230,0,0.3);
+  }
+  .mission.completed .mission-xp {
+    color: rgba(0,130,50,0.6);
+  }
+
+  .quote {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: rgba(0,255,244,0.25);
+    text-align: center;
+    padding: 10px;
+  }
+
+  /* Nav Bar */
+  .nav-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 60px;
+    background: #0f1223;
+    border-top: 1px solid rgba(0,255,244,0.3);
+    display: flex;
+  }
+  .nav-btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: #646978;
+    cursor: pointer;
+    transition: color 0.2s;
+    position: relative;
+  }
+  .nav-btn:hover { color: #aab0c0; }
+  .nav-btn.active {
+    color: #00fff4;
+  }
+  .nav-btn.active::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 15%;
+    right: 15%;
+    height: 3px;
+    background: #00fff4;
+    box-shadow: 0 0 10px rgba(0,255,244,0.5);
+  }
+
+  /* Label */
+  .preview-label {
+    text-align: center;
+    font-family: 'Share Tech Mono', monospace;
+    color: #646978;
+    font-size: 12px;
+    padding: 10px;
+  }
+
+  /* XP Popup animation */
+  @keyframes xpFloat {
+    0% { opacity: 1; transform: translateY(0); }
+    100% { opacity: 0; transform: translateY(-40px); }
+  }
+  .xp-popup {
+    position: absolute;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 20px;
+    font-weight: 700;
+    color: #ffe600;
+    text-shadow: 0 0 12px rgba(255,230,0,0.6);
+    animation: xpFloat 1.5s ease-out forwards;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+<p class="preview-label">APERÇU UI — NETRUNNER // MISSION CTRL (1024×600)</p>
+
+<div class="screen">
+
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <div class="time-block">
+      <div class="time">14:37:22</div>
+      <div class="date">2026.02.14</div>
+    </div>
+    <div class="rank-block">
+      <div class="rank">[ ICE_BREAKER ]</div>
+      <div class="handle">@RUNNER</div>
+    </div>
+    <div class="xp-block">
+      <span class="xp-label">XP</span>
+      <span class="xp-value">1,847</span>
+      <span class="xp-next">/ 2,200</span>
+      <div class="xp-bar">
+        <div class="fill" style="width: 50%"></div>
+        <div class="segments">
+          <div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div>
+          <div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div>
+          <div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div>
+          <div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div>
+          <div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div>
+        </div>
+      </div>
+    </div>
+    <div class="streak-block">
+      <div class="flame">▲ 12j</div>
+      <div class="mult">x1.8</div>
+    </div>
+    <div class="today-block">
+      <div class="today-val">TODAY: 3</div>
+      <div class="total-val">TOTAL: 127</div>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="content">
+    <div class="section-header">
+      <div class="section-title" data-text="MISSIONS DU JOUR">MISSIONS DU JOUR</div>
+      <div class="section-status">3/5 COMPLÉTÉES</div>
+    </div>
+    <div class="progress-bar"><div class="fill" style="width:60%"></div></div>
+
+    <div class="mission completed" onclick="this.querySelector('.checkbox').classList.toggle('checked')">
+      <div class="checkbox checked"></div>
+      <div class="mission-info">
+        <div class="mission-name">Méditation 15 minutes</div>
+        <div class="mission-badge badge-daily">QUOTIDIENNE</div>
+      </div>
+      <div class="mission-xp">+15 XP</div>
+    </div>
+
+    <div class="mission completed">
+      <div class="checkbox checked"></div>
+      <div class="mission-info">
+        <div class="mission-name">Étudier Rust — 30 min</div>
+        <div class="mission-badge badge-daily">QUOTIDIENNE</div>
+      </div>
+      <div class="mission-xp">+15 XP</div>
+    </div>
+
+    <div class="mission completed">
+      <div class="checkbox checked"></div>
+      <div class="mission-info">
+        <div class="mission-name">Review du code — Sprint 14</div>
+        <div class="mission-badge badge-weekly">HEBDO — MER</div>
+      </div>
+      <div class="mission-xp">+30 XP</div>
+    </div>
+
+    <div class="mission" id="m4">
+      <div class="checkbox" id="cb4"></div>
+      <div class="mission-info">
+        <div class="mission-name">Entraînement physique</div>
+        <div class="mission-badge badge-daily">QUOTIDIENNE</div>
+      </div>
+      <div class="mission-xp">+15 XP</div>
+    </div>
+
+    <div class="mission">
+      <div class="checkbox"></div>
+      <div class="mission-info">
+        <div class="mission-name">Finaliser le prototype NETRUNNER</div>
+        <div class="mission-badge badge-longterm">LONG TERME</div>
+      </div>
+      <div class="mission-xp">+100 XP</div>
+    </div>
+
+    <div class="quote">>> Chaque mission te rapproche du sommet.</div>
+  </div>
+
+  <!-- Nav Bar -->
+  <div class="nav-bar">
+    <div class="nav-btn active">DASHBOARD</div>
+    <div class="nav-btn">MISSIONS</div>
+    <div class="nav-btn">+ MISSION</div>
+    <div class="nav-btn">STATS</div>
+  </div>
+
+</div>
+
+<script>
+  // Interactive demo — click missions to complete them
+  document.querySelectorAll('.mission:not(.completed)').forEach(el => {
+    el.addEventListener('click', function() {
+      const cb = this.querySelector('.checkbox');
+      if (!cb.classList.contains('checked')) {
+        cb.classList.add('checked');
+        this.classList.add('completed');
+        
+        // XP popup
+        const popup = document.createElement('div');
+        popup.className = 'xp-popup';
+        popup.textContent = '+15 XP (x1.8)';
+        const rect = this.getBoundingClientRect();
+        const screen = document.querySelector('.screen').getBoundingClientRect();
+        popup.style.left = (rect.right - screen.left - 100) + 'px';
+        popup.style.top = (rect.top - screen.top) + 'px';
+        document.querySelector('.screen').appendChild(popup);
+        setTimeout(() => popup.remove(), 1500);
+      }
+    });
+  });
+</script>
+</body>
+</html>
